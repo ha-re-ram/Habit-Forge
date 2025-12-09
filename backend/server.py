@@ -318,6 +318,9 @@ async def get_workout_tip(prompt: AIPrompt):
 
 @app.post("/api/ai/progress-insight")
 async def get_progress_insight(prompt: AIPrompt):
+    if not openai_client:
+        return {"insight": "You're building momentum! Keep showing up consistently, and remember that small daily improvements lead to remarkable results over time."}
+    
     try:
         response = openai_client.chat.completions.create(
             model="gpt-4o-mini",
