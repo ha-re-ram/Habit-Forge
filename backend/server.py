@@ -255,6 +255,9 @@ async def get_statistics():
 # AI-powered suggestions
 @app.post("/api/ai/motivational-quote")
 async def get_motivational_quote(prompt: AIPrompt):
+    if not openai_client:
+        return {"quote": "Stay focused, stay strong, build your best self one day at a time."}
+    
     try:
         response = openai_client.chat.completions.create(
             model="gpt-4o-mini",
