@@ -28,7 +28,10 @@ db = client[DATABASE_NAME]
 
 # OpenAI client
 OPENAI_API_KEY = os.environ.get('OPENAI_API_KEY')
-openai_client = OpenAI(api_key=OPENAI_API_KEY)
+if OPENAI_API_KEY:
+    openai_client = OpenAI(api_key=OPENAI_API_KEY)
+else:
+    openai_client = None
 
 # Pydantic models
 class Habit(BaseModel):
