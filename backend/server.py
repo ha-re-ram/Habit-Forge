@@ -276,6 +276,9 @@ async def get_motivational_quote(prompt: AIPrompt):
 
 @app.post("/api/ai/habit-suggestion")
 async def get_habit_suggestion(prompt: AIPrompt):
+    if not openai_client:
+        return {"suggestion": '{"name": "Morning Exercise", "description": "Start your day with 20 minutes of physical activity", "frequency": "daily", "category": "Fitness"}'}
+    
     try:
         response = openai_client.chat.completions.create(
             model="gpt-4o-mini",
