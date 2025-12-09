@@ -297,6 +297,9 @@ async def get_habit_suggestion(prompt: AIPrompt):
 
 @app.post("/api/ai/workout-tip")
 async def get_workout_tip(prompt: AIPrompt):
+    if not openai_client:
+        return {"tip": "Focus on proper form over weight. Engage your core, maintain neutral spine, and control the movement through full range of motion. Consistency beats intensity - show up every day, even if it's just for 10 minutes."}
+    
     try:
         response = openai_client.chat.completions.create(
             model="gpt-4o-mini",
