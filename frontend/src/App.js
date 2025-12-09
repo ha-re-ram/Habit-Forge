@@ -1,53 +1,59 @@
-import { useEffect } from "react";
-import "@/App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import axios from "axios";
-
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
-
-const Home = () => {
-  const helloWorldApi = async () => {
-    try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
-    }
-  };
-
-  useEffect(() => {
-    helloWorldApi();
-  }, []);
-
-  return (
-    <div>
-      <header className="App-header">
-        <a
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
-    </div>
-  );
-};
+import React, { useState, useEffect } from 'react';
+import { Toaster } from './components/ui/sonner';
+import Dashboard from './pages/Dashboard';
+import HabitList from './components/habits/HabitList';
+import Statistics from './components/statistics/Statistics';
+import Insights from './components/insights/Insights';
+import WorkoutGuide from './components/workout/WorkoutGuide';
+import Navigation from './components/layout/Navigation';
+import Hero from './components/layout/Hero';
+import { ThemeProvider } from './context/ThemeContext';
+import './App.css';
 
 function App() {
+  const [currentView, setCurrentView] = useState('dashboard');
+  const [showHero, setShowHero] = useState(true);
+
+  useEffect(() => {
+    // Check if user has visited before
+    const hasVisited = localStorage.getItem('hasVisited');
+    if (hasVisited) {
+      setShowHero(false);
+    }
+  }, []);
+
+  const handleGetStarted = () => {
+    localStorage.setItem('hasVisited', 'true');
+    setShowHero(false);
+  };
+
+  if (showHero) {
+    return (
+      <ThemeProvider>
+        <div className="min-h-screen">
+          <Hero onGetStarted={handleGetStarted} />
+          <Toaster />
+        </div>
+      </ThemeProvider>
+    );
+  }
+
   return (
-    <div className="App">
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
-    </div>
+    <ThemeProvider>
+      <div className="min-h-screen bg-background">
+        <Navigation currentView={currentView} setCurrentView={setCurrentView} />
+        
+        <main className="pb-20">
+          {currentView === 'dashboard' && <Dashboard />}
+          {currentView === 'habits' && <HabitList />}
+          {currentView === 'statistics' && <Statistics />}
+          {currentView === 'insights' && <Insights />}
+          {currentView === 'workout' && <WorkoutGuide />}
+        </main>
+
+        <Toaster />
+      </div>
+    </ThemeProvider>
   );
 }
 
